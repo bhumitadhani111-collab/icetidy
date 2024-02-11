@@ -1,0 +1,42 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "icetidy"
+version = "0.1.0"
+description = "Budgeted Iceberg maintenance with a read-equivalence proof for every retained snapshot and tag."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "icetidy contributors" }]
+dependencies = [
+  # pyiceberg is pre-1.0 and this tool uses its internals (ArrowScan, parquet_file_to_data_file,
+  # fetch_manifest_entry, maintenance.expire_snapshots, the snapshot clock), so it is pinned to
+  # the minor version it was tested on.
+  "pyiceberg[sql-sqlite,pyarrow,pyiceberg-core]>=0.12,<0.13",
+  "pyarrow>=18,<27",
+  "duckdb>=2.0,<3",
+  "typer>=0.29,<1",
+  "rich>=15,<16",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6", "pyyaml>=6"]
+
+[project.scripts]
+icetidy = "icetidy.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/icetidy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
